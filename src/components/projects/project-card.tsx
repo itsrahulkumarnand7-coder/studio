@@ -18,7 +18,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             <CardDescription>{project.description}</CardDescription>
         </CardHeader>
         <div className="p-6 pt-0">
-          <Button variant="link" as="span" className="p-0 h-auto">
+          <Button variant="link" className="p-0 h-auto">
             Start Project <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Button>
         </div>
