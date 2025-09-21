@@ -1,9 +1,10 @@
 'use server';
 
 import { generateMiniProjectGuidance } from '@/ai/flows/generate-mini-project-guidance';
+import { textToSpeech } from '@/ai/flows/text-to-speech-flow';
 import { z } from 'zod';
 
-const FormSchema = z.object({
+const projectGuidanceSchema = z.object({
   projectDescription: z.string(),
 });
 
@@ -17,7 +18,7 @@ export async function getProjectGuidanceAction(
   prevState: GuidanceState,
   formData: FormData
 ): Promise<GuidanceState> {
-  const validatedFields = FormSchema.safeParse({
+  const validatedFields = projectGuidanceSchema.safeParse({
     projectDescription: formData.get('projectDescription'),
   });
 
@@ -47,6 +48,45 @@ export async function getProjectGuidanceAction(
   } catch (e) {
     return {
       error: 'Failed to generate AI guidance. Please try again later.',
+    };
+  }
+}
+
+const ttsSchema = z.object({
+  text: z.string(),
+  language: z.enum(['english', 'hindi']),
+  voice: z.string(),
+});
+
+export type TextToSpeechState = {
+  audio?: string;
+  error?: string;
+};
+
+export async function getTextToSpeechAction(
+  prevState: TextToSpeechState,
+  formData: FormData
+): Promise<TextToSpeechState> {
+  const validatedFields = ttsSchema.safeParse({
+    text: formData.get('text'),
+    language: formData.get('language'),
+    voice: formData.get('voice'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      error: 'Invalid input provided.',
+    };
+  }
+
+  try {
+    const result = await textToSpeech(validatedFields.data);
+    return {
+      audio: result.audio,
+    };
+  } catch (e) {
+    return {
+      error: 'Failed to generate audio. Please try again later.',
     };
   }
 }
